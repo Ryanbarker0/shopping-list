@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties, type Dispatch } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from 'react'
 import { formatQuantity } from '../lib/parseLine'
 import { groupItems, itemsFrom } from '../lib/shop'
 import type { ListState } from '../lib/storage'
@@ -14,14 +14,39 @@ interface Props {
   flyFrom: ReadonlyMap<string, DOMRect>
 }
 
+/** How long a freshly ticked item stays on screen before it hides, so the tick is seen. */
+const LINGER_MS = 450
+
 export function ShopView({ state, dispatch, flyFrom }: Props) {
-  const { lines, checked, overrides } = state
+  const { lines, checked, overrides, hideChecked } = state
   const listRef = useRef<HTMLElement>(null)
   useFlyIn(listRef, flyFrom)
   const items = useMemo(() => itemsFrom(lines, checked), [lines, checked])
-  const groups = useMemo(() => groupItems(items, overrides), [items, overrides])
+  const allGroups = useMemo(() => groupItems(items, overrides), [items, overrides])
   const done = items.filter((i) => i.checked).length
   const allDone = done === items.length
+
+  // Items ticked while hiding is on linger for a moment rather than vanishing under the thumb.
+  const [lingering, setLingering] = useState<readonly string[]>([])
+  useEffect(() => {
+    if (lingering.length === 0) return
+    const timer = setTimeout(() => setLingering([]), LINGER_MS)
+    return () => clearTimeout(timer)
+  }, [lingering])
+
+  const toggle = (id: string, wasChecked: boolean) => {
+    if (hideChecked && !wasChecked) setLingering((ids) => [...ids, id])
+    dispatch({ type: 'toggle', id })
+  }
+
+  const groups = hideChecked
+    ? allGroups
+        .map((group) => ({
+          ...group,
+          items: group.items.filter((i) => !i.checked || lingering.includes(i.id)),
+        }))
+        .filter((group) => group.items.length > 0)
+    : allGroups
 
   return (
     <div className="screen shop">
@@ -48,12 +73,44 @@ export function ShopView({ state, dispatch, flyFrom }: Props) {
       </header>
 
       <main className="scroll" ref={listRef}>
+        {done > 0 && (
+          <div className="toolbar">
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={hideChecked}
+              onClick={() => dispatch({ type: 'setHideChecked', value: !hideChecked })}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                {hideChecked && (
+                  <path
+                    d="M4 20L20 4"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                )}
+              </svg>
+              {hideChecked ? `Show ticked (${done})` : 'Hide ticked'}
+            </button>
+          </div>
+        )}
+        {groups.length === 0 && <p className="empty muted">Everything is in the trolley.</p>}
         {groups.map((group, groupIndex) => {
-          const groupDone = group.items.filter((i) => i.checked).length
+          const groupTotal = allGroups.find((g) => g.category === group.category)?.items.length ?? 0
+          const groupTicked = groupTotal - group.items.filter((i) => !i.checked).length
           return (
             <section
               key={group.category}
-              className={`group${groupDone === group.items.length ? ' done' : ''}`}
+              className={`group${groupTicked === groupTotal ? ' done' : ''}`}
               data-category={group.category}
               style={{ '--enter-delay': `${groupIndex * 90}ms` } as CSSProperties}
               aria-labelledby={`group-${group.category}`}
@@ -66,7 +123,7 @@ export function ShopView({ state, dispatch, flyFrom }: Props) {
                   {group.label}
                 </span>
                 <span className="group-count">
-                  {groupDone}/{group.items.length}
+                  {groupTicked}/{groupTotal}
                 </span>
               </h3>
               <ul className="items">
@@ -82,7 +139,7 @@ export function ShopView({ state, dispatch, flyFrom }: Props) {
                         <input
                           type="checkbox"
                           checked={item.checked}
-                          onChange={() => dispatch({ type: 'toggle', id: item.id })}
+                          onChange={() => toggle(item.id, item.checked)}
                         />
                         <span className="box" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 14 14">

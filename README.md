@@ -13,6 +13,7 @@ Type the list at home one line at a time, press Start Shop, and the items are so
 - **Shop.** Start Shop sorts the list into sections in the order a supermarket is usually walked: fruit and veg, bakery, meat and fish, dairy and eggs, chilled, pantry, snacks, drinks, frozen, household, health and beauty, baby and pet.
   Each section has its own colour and icon, and the lines glide from where they were typed into their sections when the shop starts.
   Tick items off as they go in the trolley; a bar at the top shows how far round you are.
+  Hide ticked tucks away what is already in the trolley, including whole sections once they are done, and the choice is remembered.
   Anything the app put in the wrong section can be moved with the small control at the end of its row, and the choice is remembered for next time.
   Edit list goes back to the plan without losing ticks.
 - **Clean up** empties the list ready for next time.

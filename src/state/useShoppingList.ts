@@ -22,6 +22,7 @@ export type Action =
   | { type: 'toggle'; id: string }
   | { type: 'setCategory'; name: string; category: CategoryId }
   | { type: 'cleanUp' }
+  | { type: 'setHideChecked'; value: boolean }
 
 function withLineAfter(lines: Line[], id: string, inserted: Line[]): Line[] {
   const at = lines.findIndex((l) => l.id === id)
@@ -101,6 +102,8 @@ export function reduce(state: ListState, action: Action): ListState {
       }
     case 'cleanUp':
       return { ...state, mode: 'plan', lines: [emptyLine()], checked: [] }
+    case 'setHideChecked':
+      return { ...state, hideChecked: action.value }
   }
 }
 

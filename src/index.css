@@ -465,6 +465,31 @@ p {
   border-radius: var(--radius-sm);
 }
 
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 0 0;
+}
+
+button.pill {
+  min-height: 36px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+button.pill[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 16px;
+}
+
 /* Section colours. Each group sets --cat; everything inside tints from it. */
 
 .group[data-category='fruit-veg'] {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
@@ -114,6 +114,40 @@ describe('App', () => {
     expect(
       within(screen.getByRole('region', { name: /Drinks/ })).getByText('oat milk'),
     ).toBeInTheDocument()
+  })
+
+  it('hides ticked items on request and remembers the choice', async () => {
+    const user = userEvent.setup()
+    const first = render(<App />)
+    await user.type(itemInputs()[0], 'milk{Enter}')
+    await user.type(itemInputs()[1], 'bread{Enter}')
+    await user.type(itemInputs()[2], 'eggs')
+    await user.click(screen.getByRole('button', { name: 'Start Shop' }))
+    expect(screen.queryByRole('button', { name: /ticked/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: /bread/ }))
+    await user.click(screen.getByRole('button', { name: 'Hide ticked' }))
+    expect(screen.queryByRole('checkbox', { name: /bread/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /Bakery/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /milk/ })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /Dairy & Eggs.*0\/2/ })).toBeInTheDocument()
+
+    // A freshly ticked item stays for a moment, then goes.
+    await user.click(screen.getByRole('checkbox', { name: /eggs/ }))
+    expect(screen.getByRole('checkbox', { name: /eggs/ })).toBeChecked()
+    expect(await screen.findByText('2 of 3 picked up')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('checkbox', { name: /eggs/ })).not.toBeInTheDocument(),
+    )
+
+    await user.click(screen.getByRole('checkbox', { name: /milk/ }))
+    expect(await screen.findByText('Everything is in the trolley.')).toBeInTheDocument()
+
+    first.unmount()
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Show ticked (3)' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show ticked (3)' }))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3)
   })
 
   it('removes an empty line with backspace and a filled one with its button', async () => {

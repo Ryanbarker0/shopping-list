@@ -75,6 +75,12 @@ describe('reduce', () => {
     expect(state.overrides).toEqual({ 'oat milk': 'drinks' })
   })
 
+  it('remembers whether ticked items are hidden', () => {
+    const state = reduce(initialState(), { type: 'setHideChecked', value: true })
+    expect(state.hideChecked).toBe(true)
+    expect(reduce(state, { type: 'cleanUp' }).hideChecked).toBe(true)
+  })
+
   it('cleans up to a blank plan but keeps history and overrides', () => {
     let state = reduce(planned(['milk']), { type: 'startShop' })
     state = reduce(state, { type: 'setCategory', name: 'milk', category: 'drinks' })

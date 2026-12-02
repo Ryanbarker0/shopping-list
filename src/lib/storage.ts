@@ -17,6 +17,8 @@ export interface ListState {
   history: string[]
   /** Section choices made in the shop view, keyed by the item's normalised singular name. */
   overrides: Record<string, CategoryId>
+  /** Whether ticked items are hidden in the shop view. Kept between shops. */
+  hideChecked: boolean
 }
 
 const KEY = 'shopping-list:v1'
@@ -33,7 +35,14 @@ export function emptyLine(): Line {
 }
 
 export function initialState(): ListState {
-  return { mode: 'plan', lines: [emptyLine()], checked: [], history: [], overrides: {} }
+  return {
+    mode: 'plan',
+    lines: [emptyLine()],
+    checked: [],
+    history: [],
+    overrides: {},
+    hideChecked: false,
+  }
 }
 
 function isLine(value: unknown): value is Line {
@@ -67,6 +76,7 @@ function fromStored(value: unknown): ListState | null {
     checked: isStringArray(v.checked) ? v.checked : [],
     history: isStringArray(v.history) ? v.history.slice(0, HISTORY_LIMIT) : [],
     overrides,
+    hideChecked: v.hideChecked === true,
   }
 }
 

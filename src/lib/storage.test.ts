@@ -19,6 +19,7 @@ describe('storage', () => {
       checked: ['a'],
       history: ['milk'],
       overrides: { 'oat milk': 'drinks' as const },
+      hideChecked: true,
     }
     saveState(state)
     expect(loadState()).toEqual(state)
@@ -29,6 +30,11 @@ describe('storage', () => {
     expect(loadState().mode).toBe('plan')
     localStorage.setItem('shopping-list:v1', JSON.stringify({ lines: 'nope' }))
     expect(loadState().lines).toHaveLength(1)
+  })
+
+  it('reads a list saved before the hide setting existed', () => {
+    localStorage.setItem('shopping-list:v1', JSON.stringify({ lines: [{ id: 'a', text: 'milk' }] }))
+    expect(loadState().hideChecked).toBe(false)
   })
 
   it('drops overrides that name a section that no longer exists', () => {
