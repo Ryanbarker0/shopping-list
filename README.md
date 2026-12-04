@@ -16,7 +16,8 @@ Type the list at home one line at a time, press Start Shop, and the items are so
   Hide ticked tucks away what is already in the trolley, including whole sections once they are done, and the choice is remembered.
   Anything the app put in the wrong section can be moved with the small control at the end of its row, and the choice is remembered for next time.
   Edit list goes back to the plan without losing ticks.
-- **Clean up** empties the list ready for next time.
+- **Clean up** removes what was ticked and goes back to the plan.
+  Anything still unticked, usually something the shop did not have, stays on the list for next time.
   It asks first if anything is still unticked.
 
 Everything is kept on the device in local storage: the current list, what has been ticked, past item names for suggestions, and section choices.

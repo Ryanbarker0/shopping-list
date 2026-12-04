@@ -50,10 +50,26 @@ describe('App', () => {
     expect(screen.getByRole('checkbox', { name: /onions/ })).toBeChecked()
     expect(screen.getByText('1 of 5 picked up')).toBeInTheDocument()
 
-    // Finishing with items left asks first.
+    // Finishing with items left asks first, then carries the unticked ones back to the plan.
     await user.click(screen.getByRole('button', { name: 'Clean up' }))
-    expect(screen.getByRole('button', { name: 'Finish with 4 left?' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Finish with 4 left?' }))
+    const confirm = screen.getByRole('button', { name: 'Finish and keep 4 for next time?' })
+    await user.click(confirm)
+
+    expect(itemInputs().map((i) => (i as HTMLInputElement).value)).toEqual([
+      'chicken breasts 400g',
+      '1kg turkey mince',
+      'milk',
+      'washing up liquid',
+      '',
+    ])
+    expect(screen.getByText('4 items')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start Shop' })).toBeEnabled()
+
+    // Buying the rest clears the list completely.
+    await user.click(screen.getByRole('button', { name: 'Start Shop' }))
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box)
+    expect(screen.getByText('All done 🎉')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clean up' }))
 
     expect(itemInputs()).toHaveLength(1)
     expect(itemInputs()[0]).toHaveValue('')
@@ -76,8 +92,8 @@ describe('App', () => {
     render(<App />)
     await user.type(itemInputs()[0], 'Cherry bakewells')
     await user.click(screen.getByRole('button', { name: 'Start Shop' }))
+    await user.click(screen.getByRole('checkbox', { name: /Cherry bakewells/ }))
     await user.click(screen.getByRole('button', { name: 'Clean up' }))
-    await user.click(screen.getByRole('button', { name: 'Finish with 1 left?' }))
 
     await user.type(itemInputs()[0], 'cher')
     const suggestions = screen.getByRole('group', { name: 'Suggestions' })

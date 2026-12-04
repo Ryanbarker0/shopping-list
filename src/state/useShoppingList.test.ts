@@ -81,9 +81,10 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'cleanUp' }).hideChecked).toBe(true)
   })
 
-  it('cleans up to a blank plan but keeps history and overrides', () => {
+  it('cleans up to a blank plan when everything was ticked, keeping history and overrides', () => {
     let state = reduce(planned(['milk']), { type: 'startShop' })
     state = reduce(state, { type: 'setCategory', name: 'milk', category: 'drinks' })
+    state = reduce(state, { type: 'toggle', id: 'l0' })
     state = reduce(state, { type: 'cleanUp' })
     expect(state.mode).toBe('plan')
     expect(state.lines).toHaveLength(1)
@@ -91,5 +92,16 @@ describe('reduce', () => {
     expect(state.checked).toEqual([])
     expect(state.history).toEqual(['milk'])
     expect(state.overrides).toEqual({ milk: 'drinks' })
+  })
+
+  it('keeps unticked items on the list after cleaning up, in their original order', () => {
+    let state = reduce(planned(['milk', 'saffron', 'bread', 'tahini']), { type: 'startShop' })
+    state = reduce(state, { type: 'toggle', id: 'l2' })
+    state = reduce(state, { type: 'toggle', id: 'l0' })
+    state = reduce(state, { type: 'cleanUp' })
+    expect(state.mode).toBe('plan')
+    expect(state.lines.map((l) => l.text)).toEqual(['saffron', 'tahini', ''])
+    expect(state.lines.slice(0, 2).map((l) => l.id)).toEqual(['l1', 'l3'])
+    expect(state.checked).toEqual([])
   })
 })

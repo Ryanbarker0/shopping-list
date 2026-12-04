@@ -175,7 +175,7 @@ export function ShopView({ state, dispatch, flyFrom }: Props) {
       <div className="floating">
         <ConfirmButton
           className={allDone ? 'primary' : ''}
-          confirmLabel={`Finish with ${items.length - done} left?`}
+          confirmLabel={`Finish and keep ${items.length - done} for next time?`}
           needsConfirm={!allDone}
           onConfirm={() => dispatch({ type: 'cleanUp' })}
         >

@@ -100,8 +100,13 @@ export function reduce(state: ListState, action: Action): ListState {
         ...state,
         overrides: { ...state.overrides, [itemKey(action.name)]: action.category },
       }
-    case 'cleanUp':
-      return { ...state, mode: 'plan', lines: [emptyLine()], checked: [] }
+    case 'cleanUp': {
+      // Ticked items are bought and go. Anything unticked was not found, so it
+      // stays on the list for next time, with a blank line to type on after it.
+      const checked = new Set(state.checked)
+      const kept = state.lines.filter((l) => !checked.has(l.id))
+      return { ...state, mode: 'plan', lines: [...kept, emptyLine()], checked: [] }
+    }
     case 'setHideChecked':
       return { ...state, hideChecked: action.value }
   }
